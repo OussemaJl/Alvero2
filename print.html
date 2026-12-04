@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Al Vero — Menu V2 (version imprimable A4)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:0}
+:root{--bg:#f6efe2;--paper:#fffbf2;--ink:#17261e;--muted:#5f6d62;--line:rgba(23,38,30,.16);--green:#14382a;--terra:#b8452a;--saffron:#e3a436;--cream:#f6efe2;
+ --serif:"DM Serif Display",Georgia,serif;--sans:"DM Sans","Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{background:#444}
+body{font:400 11px/1.4 var(--sans);color:var(--ink)}
+ul{list-style:none}
+.page{position:relative;width:210mm;height:297mm;margin:0 auto 10mm;overflow:hidden;break-after:page;page-break-after:always;background:var(--bg);padding:11mm 14mm 9mm;display:flex;flex-direction:column}
+.page::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(23,38,30,.07) .8px,transparent 1px);background-size:14px 14px;pointer-events:none}
+.page>*{position:relative}
+@media print{html{background:none}.page{margin:0}}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:8mm;margin-bottom:6mm;padding-bottom:4mm;border-bottom:1.5px solid var(--ink)}
+.head img{height:15mm;flex:none}
+.head .t{text-align:right}
+.kick{font:500 7.5px/1 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--terra)}
+.head h1{font:400 34px/1 var(--serif);margin-top:2mm;letter-spacing:-.01em}
+.head h1 em{font-style:italic;color:var(--terra)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10mm;align-items:start;margin-bottom:4mm}
+.block{margin-bottom:4.2mm}
+.btitle{display:flex;align-items:center;gap:3mm;margin-bottom:1mm}
+.btitle h3{font:400 17px/1.1 var(--serif);white-space:nowrap}
+.btitle::after{content:"";flex:1;height:.7px;background:var(--line)}
+.note{font-size:8.6px;color:var(--muted);margin:.5mm 0 1mm;line-height:1.35}.note b{color:var(--terra);font-weight:700}
+.item{padding:1.45mm 0;border-bottom:.7px dashed var(--line);break-inside:avoid}
+.row{display:flex;align-items:baseline;gap:5px}
+.name{font:500 11.6px/1.25 var(--sans)}
+.lead{flex:1}
+.price{flex:none;font:700 10.5px/1 var(--sans);color:var(--terra);background:rgba(184,69,42,.1);padding:1.3mm 2.2mm;border-radius:99px;font-variant-numeric:tabular-nums}
+.price small{font:500 6.5px var(--sans);letter-spacing:.1em;margin-left:1.5px;opacity:.85}
+.desc{font-size:8.6px;line-height:1.35;color:var(--muted);margin-top:.7mm;max-width:94%}
+.prices{display:flex;gap:2mm}.item .prices .price{min-width:15mm;text-align:center}
+.dual-head{display:flex;justify-content:flex-end;gap:2mm;font:500 6.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:1mm 0}
+.dual-head span{min-width:15mm;text-align:center}
+.card{background:var(--paper);border:.7px solid var(--line);border-radius:5mm;padding:4mm 4.5mm 1.5mm}
+.groups{display:grid;grid-template-columns:repeat(4,1fr);gap:0 4mm;margin-bottom:3.5mm}
+.group h4{display:flex;align-items:center;gap:1.5mm;font:700 6.8px var(--sans);letter-spacing:.16em;text-transform:uppercase;margin-bottom:.5mm}
+.group h4 i{width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 .6px var(--line)}
+.group .name{font-size:10.8px}.group .price{font-size:9.6px;padding:1.1mm 1.8mm}.group .item{padding:1.3mm 0}
+.offer{display:flex;align-items:center;justify-content:space-between;gap:4mm;padding:3.4mm 6mm;border-radius:5mm;background:var(--green);color:var(--cream);margin-bottom:4mm}
+.offer .k{font:500 6.5px var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--saffron)}
+.offer h3{font:400 19px/1.05 var(--serif);margin:.8mm 0}
+.offer p{font-size:9.6px;opacity:.92;line-height:1.35}.offer small{display:block;font-style:italic;opacity:.7;font-size:8px;margin-top:.4mm}
+.badge{flex:none;width:19mm;height:19mm;border-radius:50%;background:var(--saffron);color:var(--green);display:grid;place-content:center;text-align:center;transform:rotate(-8deg)}
+.badge b{font:400 18px/1 var(--serif)}.badge span{font:700 6.5px var(--sans);letter-spacing:.2em}
+.options{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin-bottom:3mm}
+.opt{display:flex;justify-content:space-between;align-items:center;border:.8px solid var(--line);border-radius:99px;padding:1.8mm 4.5mm;background:var(--paper)}
+.opt em{display:block;font:500 6px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-style:normal}
+.opt span{font-size:9.6px}.opt b{font:700 11px var(--sans);color:var(--terra)}
+.supp{display:grid;grid-template-columns:1fr 1fr;gap:0 5mm}.supp .name{font-size:10px}.supp .item{padding:1.1mm 0}
+.ph{border-radius:5mm;overflow:hidden;position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.cutrow{position:relative;display:flex;align-items:center;justify-content:space-around;gap:3mm}
+.cutrow img{object-fit:contain;filter:drop-shadow(0 4mm 3mm rgba(20,40,30,.35))}
+.disc{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7dca0,#ecc06a 60%,#e3a436)}
+.foot{margin-top:auto;padding-top:2mm;text-align:center;font:italic 400 30px var(--serif);color:var(--terra)}
+.cover{padding:12mm 16mm;justify-content:space-between;text-align:center}
+.cover .logo{height:26mm;margin:0 auto}
+.cover h1{font:400 49px/1 var(--serif);letter-spacing:-.01em}.cover h1 em{font-style:italic;color:var(--terra)}
+.cover .stage{position:relative;width:150mm;height:150mm;margin:0 auto}
+.cover .stage .disc{inset:8%}
+.cover .stage img{position:absolute;object-fit:contain;filter:drop-shadow(0 7mm 6mm rgba(20,40,30,.4))}
+.cover p{font-size:12px;color:var(--muted);max-width:125mm;margin:0 auto;line-height:1.55}
+.flag{display:flex;width:26mm;height:1.2mm;margin:4mm auto 0;border-radius:2mm;overflow:hidden}.flag i{flex:1}.flag i:nth-child(1){background:#1f9d57}.flag i:nth-child(2){background:#fff}.flag i:nth-child(3){background:#c9353f}
+.last{background:var(--green);color:var(--cream)}
+.last::before{background-image:radial-gradient(rgba(246,239,226,.07) .8px,transparent 1px)}
+.ct{display:flex;align-items:center;gap:6mm;padding:5mm 6mm;border-radius:6mm;background:rgba(246,239,226,.08);margin-bottom:4mm;text-align:left}
+.ct svg{width:11mm;height:11mm;color:var(--saffron);flex:none}
+.ct small{display:block;font:500 7.5px var(--sans);letter-spacing:.26em;text-transform:uppercase;color:rgba(246,239,226,.6)}
+.ct b{font:400 22px/1.2 var(--serif)}
+</style>
+</head>
+<body>
+<div id="pages"></div>
+<script src="assets/data.js"></script>
+<script>
+const S = id => MENU.find(s=>s.id===id);
+const fmt = v => Number.isInteger(v)?String(v):v.toFixed(1);
+const item = i => i.dual
+  ? `<li class="item"><div class="row"><span class="name">${i.n}</span><span class="lead"></span><span class="prices">${i.p.map(v=>`<span class="price">${fmt(v)}<small>DT</small></span>`).join("")}</span></div></li>`
+  : `<li class="item"><div class="row"><span class="name">${i.n}</span><span class="lead"></span><span class="price">${fmt(i.p)}<small>DT</small></span></div>${i.d?`<p class="desc">${i.d}</p>`:""}</li>`;
+function B(id,idx){
+  const b = S(id).blocks[idx];
+  if(b.type==="list") return `<div class="block${b.card?" card":""}"><div class="btitle"><h3>${b.title}</h3></div>${b.note?`<p class="note">${b.note}</p>`:""}${b.dualHead?`<div class="dual-head">${b.dualHead.map(h=>`<span>${h}</span>`).join("")}</div>`:""}<ul class="${b.supp?"supp":""}">${b.items.map(item).join("")}</ul></div>`;
+  if(b.type==="groups") return `<div class="groups">${b.groups.map(g=>`<div class="group"><h4><i style="background:${g.c}"></i>${g.t}</h4><ul>${g.items.map(item).join("")}</ul></div>`).join("")}</div>`;
+  if(b.type==="offer") return `<div class="offer"><div><span class="k">${b.k}</span><h3>${b.title}</h3><p>${b.text}</p></div><div class="badge"><b>${fmt(b.price)}</b><span>DT</span></div></div>`;
+  if(b.type==="options") return `<div class="options">${b.items.map(o=>`<div class="opt"><div><em>${o[0]}</em><span>${o[1]}</span></div><b>+ ${o[2]} DT</b></div>`).join("")}</div>`;
+}
+const head = (t,sub) => `<div class="head"><img src="assets/img/logo-dark.png" alt="Al Vero"><div class="t"><div class="kick">${sub||"La cuisine méditerranéenne · Sousse"}</div><h1>${t}</h1></div></div>`;
+const page = (inner,cls="") => `<section class="page ${cls}">${inner}</section>`;
+const cut = (n,w,extra="") => `<img src="assets/cut/${n}.webp" style="width:${w}mm;${extra}" alt="">`;
+const g2 = (l,r) => `<div class="g2"><div>${l}</div><div>${r}</div></div>`;
+const out = [];
+
+/* 1 — cover */
+out.push(`<section class="page cover">
+  <img class="logo" src="assets/img/logo-dark.png" alt="Al Vero">
+  <h1>Goûtez la <em>Méditerranée</em><br>dans chaque cuillère…</h1>
+  <div class="stage"><div class="disc"></div>
+    <img src="assets/cut/seafood-pasta.webp" style="width:104mm;left:23mm;top:20mm" alt="">
+    <img src="assets/cut/paella.webp" style="width:58mm;left:-9mm;bottom:-1mm" alt="">
+    <img src="assets/cut/salad.webp" style="width:50mm;right:-6mm;top:2mm" alt="">
+    <img src="assets/cut/pasta-pesto.webp" style="width:44mm;right:-4mm;bottom:3mm" alt="">
+  </div>
+  <div><p>Ici, la cuisine italienne rencontre les saveurs de la Méditerranée. Pizzas, pâtes, sandwichs, salades, bowls, plats, crêpes et boissons : une cuisine généreuse, préparée avec soin, à partager en famille ou entre amis.</p>
+  <div class="flag"><i></i><i></i><i></i></div>
+  <div class="kick" style="margin-top:4mm;letter-spacing:.34em">Menu · Sousse</div></div>
+</section>`);
+
+/* 2 — pizzas & pâtes */
+out.push(page(head("Pizzas &amp; <em>Pâtes</em>") +
+  g2(B("pizzas",0)+B("pizzas",3), B("pizzas",1)+B("pizzas",2)) +
+  `<div class="kick" style="margin:0 0 2mm">Nos pâtes · Au choix : Penne · Spaghetti · Tagliatelles · Rigatoni</div>` +
+  B("pates",0)+B("pates",1)+B("pates",2)));
+
+/* 3 — sandwichs, salades, bowls */
+out.push(page(head("Sandwichs · <em>Salades</em>") +
+  g2(B("sandwichs",0)+B("sandwichs",1)+B("sandwichs",2), B("salades",0)+B("salades",3)+`<div class="cutrow" style="height:62mm">${cut("salad",66,"position:relative")}</div>`) +
+  g2(B("salades",1), B("salades",2))));
+
+/* 4 — plats */
+out.push(page(head("Nos <em>plats</em>") +
+  g2(B("plats",0)+B("plats",2)+B("plats",3)+`<div class="cutrow" style="height:86mm">${cut("paella",92)}</div>`,
+     B("plats",1)+B("plats",4)+B("plats",5)+`<div class="cutrow" style="height:74mm">${cut("seafood-pasta-2",80)}</div>`)));
+
+/* 5 — ciao mattina + boissons */
+out.push(page(head("Ciao <em>Mattina</em>","Petits-déjeuners &amp; douceurs") +
+  g2(B("matin",0)+B("matin",1)+B("matin",5)+B("matin",6), B("matin",2)+B("matin",3)+B("matin",4)+B("boissons",0)) +
+  `<div class="cutrow" style="height:64mm;margin-top:1mm"><div class="disc" style="width:56mm;height:56mm;left:75mm;top:4mm"></div>${cut("gratin",52)}${cut("grill-tray",60,"position:relative")}${cut("pasta-plate",46)}</div><div class="foot">Bon appétit !</div>`));
+
+/* 6 — contact */
+const ic = {
+ ig:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/></svg>',
+ ph:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+ pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5" fill="currentColor"/></svg>'};
+out.push(`<section class="page last" style="justify-content:center;text-align:center">
+  <img src="assets/img/logo-gold.png" style="width:100mm;margin:0 auto 5mm" alt="">
+  <div class="kick" style="color:var(--saffron);letter-spacing:.34em">Retrouvez-nous</div>
+  <div style="width:140mm;margin:12mm auto 0">
+    <div class="ct">${ic.ig}<div><small>Instagram</small><b>@alvero.restorante</b></div></div>
+    <div class="ct">${ic.ph}<div><small>Téléphone</small><b>97 200 774 &nbsp;·&nbsp; 93 274 227</b></div></div>
+    <div class="ct">${ic.pin}<div><small>Adresse</small><b>Khzema Ouest, Rue Imam Boukhari</b><span style="display:block;opacity:.65;font-size:11px">Sousse, Tunisie</span></div></div>
+  </div>
+  <p style="font:italic 400 32px var(--serif);color:var(--saffron);margin-top:14mm">Mangez bien… vivez à l'italienne</p>
+  <div class="cutrow" style="height:66mm;margin-top:10mm">${cut("paella",62)}${cut("seafood-pasta",52)}${cut("salad",54)}</div>
+</section>`);
+
+document.getElementById("pages").innerHTML = out.join("");
+</script>
+</body>
+</html>
