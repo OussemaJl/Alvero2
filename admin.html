@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Al Vero · Journal des visites</title>
+<style>
+:root{--bg:#0f2a20;--card:#17382b;--ink:#f4ead6;--muted:#aebdb2;--gold:#e3b25a;--line:rgba(244,234,214,.16)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+.wrap{width:min(1100px,100% - 32px);margin:0 auto;padding:28px 0 60px}
+h1{font:400 28px Georgia,serif;color:var(--gold)}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+button.gold{background:var(--gold);color:#0f2a20;font-weight:700;border-color:var(--gold)}
+input{font:inherit;width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0b1f17;color:var(--ink)}
+.login{max-width:360px;margin:12vh auto 0;background:var(--card);padding:28px;border-radius:18px;border:1px solid var(--line);display:grid;gap:12px}
+.err{color:#ff9a8a;font-size:13px;min-height:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.c b{display:block;font:400 34px/1.1 Georgia,serif;color:var(--gold)}.c span{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:22px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.box h3{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:12px}
+.chart{display:flex;align-items:flex-end;gap:4px;height:120px}
+.chart i{flex:1;background:var(--gold);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.chart i:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#000;color:#fff;font:12px sans-serif;padding:3px 7px;border-radius:6px;white-space:nowrap}
+.lab{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:6px}
+.bars div{display:grid;grid-template-columns:110px 1fr 40px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.bars u{display:block;height:9px;border-radius:9px;background:var(--gold);text-decoration:none}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;position:sticky;top:0;background:var(--card)}
+tr:last-child td{border-bottom:0}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <form id="login" class="login">
+    <h1>Journal des visites</h1>
+    <div class="sub">Al Vero · accès réservé</div>
+    <input id="em" type="email" placeholder="Email" autocomplete="username" required>
+    <input id="pw" type="password" placeholder="Mot de passe" autocomplete="current-password" required>
+    <button class="gold" type="submit">Se connecter</button>
+    <div class="err" id="err"></div>
+  </form>
+
+  <div id="app" class="hide">
+    <div class="bar">
+      <div><h1>Journal des visites</h1><div class="sub" id="who"></div></div>
+      <div class="row">
+        <select id="scope"><option value="this">Ce site</option><option value="all">Tous les sites</option></select>
+        <button id="refresh">Actualiser</button>
+        <button id="csv">Exporter CSV</button>
+        <button id="out">Déconnexion</button>
+      </div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="grid">
+      <div class="box"><h3>14 derniers jours</h3><div class="chart" id="chart"></div><div class="lab"><span id="l1"></span><span id="l2"></span></div></div>
+      <div class="box"><h3>Appareil</h3><div class="bars" id="b-device"></div></div>
+      <div class="box"><h3>Navigateur</h3><div class="bars" id="b-browser"></div></div>
+      <div class="box"><h3>Système</h3><div class="bars" id="b-os"></div></div>
+      <div class="box"><h3>Pays (approx.)</h3><div class="bars" id="b-country"></div></div>
+      <div class="box"><h3>Provenance</h3><div class="bars" id="b-ref"></div></div>
+    </div>
+    <h3 style="color:var(--muted);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px">200 dernières visites</h3>
+    <div class="tw"><table><thead><tr><th>Date</th><th>Site</th><th>Appareil</th><th>Système</th><th>Navigateur</th><th>Écran</th><th>Langue</th><th>Pays</th><th>Provenance</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+</div>
+<script src="assets/config.js"></script>
+<script>
+const C = window.AV_CFG, $ = s => document.querySelector(s);
+const TZ = {"Africa/Tunis":"Tunisie","Africa/Algiers":"Algérie","Africa/Casablanca":"Maroc","Africa/Tripoli":"Libye","Africa/Cairo":"Égypte","Europe/Paris":"France","Europe/Berlin":"Allemagne","Europe/Rome":"Italie","Europe/Madrid":"Espagne","Europe/London":"Royaume-Uni","Europe/Brussels":"Belgique","Europe/Zurich":"Suisse","Europe/Amsterdam":"Pays-Bas","Europe/Istanbul":"Turquie","Asia/Riyadh":"Arabie saoudite","Asia/Dubai":"Émirats","Asia/Qatar":"Qatar","Asia/Kuwait":"Koweït","America/Montreal":"Canada","America/Toronto":"Canada","America/New_York":"États-Unis","America/Chicago":"États-Unis","America/Los_Angeles":"États-Unis"};
+const country = v => TZ[v.tz] || ((v.lang||"").split("-")[1] || "").toUpperCase() || v.tz || "?";
+let token = sessionStorage.getItem("av_tok"), data = [];
+
+async function login(email, pw){
+  const r = await fetch(C.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:C.key,"Content-Type":"application/json"},body:JSON.stringify({email,password:pw})});
+  const j = await r.json(); if(!r.ok) throw new Error(j.error_description||j.msg||"Connexion refusée");
+  token = j.access_token; sessionStorage.setItem("av_tok",token); localStorage.setItem("av_admin","1");
+}
+async function load(){
+  let q = "/rest/v1/visits?select=*&order=created_at.desc&limit=5000";
+  if($("#scope").value==="this") q += "&site=eq."+encodeURIComponent(C.site);
+  const r = await fetch(C.url+q,{headers:{apikey:C.key,Authorization:"Bearer "+token}});
+  if(r.status===401){ logout(); return; }
+  data = await r.json(); render();
+}
+function logout(){ token=null; sessionStorage.removeItem("av_tok"); $("#app").classList.add("hide"); $("#login").classList.remove("hide"); }
+const day = d => new Date(d).toLocaleDateString("fr-CA");
+function bars(el, key){
+  const m = {}; data.forEach(v=>{const k=(typeof key==="function"?key(v):v[key])||"?"; m[k]=(m[k]||0)+1});
+  const e = Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,7), mx = e[0]?e[0][1]:1;
+  $(el).innerHTML = e.map(([k,n])=>`<div><span>${esc(k)}</span><u style="width:${Math.max(4,n/mx*100)}%"></u><b>${n}</b></div>`).join("") || '<span class="sub">Aucune donnée</span>';
+}
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function render(){
+  const today = day(Date.now()), wk = Date.now()-7*864e5;
+  const t = data.filter(v=>day(v.created_at)===today).length, w = data.filter(v=>+new Date(v.created_at)>=wk).length;
+  const uniq = new Set(data.map(v=>v.visitor)).size, ph = data.filter(v=>v.device==="Téléphone").length;
+  $("#cards").innerHTML = [["Total des visites",data.length],["Aujourd'hui",t],["7 derniers jours",w],["Visiteurs uniques",uniq],["Sur téléphone",data.length?Math.round(ph/data.length*100)+" %":"–"]].map(([l,n])=>`<div class="c"><b>${n}</b><span>${l}</span></div>`).join("");
+  const days=[]; for(let i=13;i>=0;i--) days.push(day(Date.now()-i*864e5));
+  const cnt = days.map(d=>data.filter(v=>day(v.created_at)===d).length), mx = Math.max(1,...cnt);
+  $("#chart").innerHTML = cnt.map((n,i)=>`<i style="height:${n/mx*100}%" data-t="${days[i]} : ${n}"></i>`).join("");
+  $("#l1").textContent = days[0]; $("#l2").textContent = days[13];
+  bars("#b-device","device"); bars("#b-browser","browser"); bars("#b-os","os"); bars("#b-country",country); bars("#b-ref","referrer");
+  $("#rows").innerHTML = data.slice(0,200).map(v=>`<tr><td>${new Date(v.created_at).toLocaleString("fr-FR")}</td><td>${esc(v.site)}</td><td>${esc(v.device||"")}</td><td>${esc(v.os||"")}</td><td>${esc(v.browser||"")}</td><td>${esc(v.screen||"")}</td><td>${esc(v.lang||"")}</td><td>${esc(country(v))}</td><td>${esc(v.referrer||"")}</td></tr>`).join("");
+  $("#who").textContent = "Site : "+C.site+" · "+data.length+" ligne(s) chargée(s)";
+}
+async function start(){ $("#login").classList.add("hide"); $("#app").classList.remove("hide"); await load(); }
+$("#login").onsubmit = async e => { e.preventDefault(); $("#err").textContent=""; try{ await login($("#em").value.trim(),$("#pw").value); $("#pw").value=""; start(); }catch(x){ $("#err").textContent = x.message; } };
+$("#refresh").onclick = load; $("#scope").onchange = load; $("#out").onclick = logout;
+$("#csv").onclick = () => {
+  const h=["created_at","site","device","os","browser","screen","lang","tz","referrer","visitor"];
+  const csv=[h.join(",")].concat(data.map(v=>h.map(k=>'"'+String(v[k]||"").replace(/"/g,'""')+'"').join(","))).join("\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="visites-"+C.site+".csv"; a.click();
+};
+if(token) start();
+</script>
+</body>
+</html>
