@@ -41,6 +41,8 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}
 th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
 th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;position:sticky;top:0;background:var(--card)}
 tr:last-child td{border-bottom:0}
+#map{height:440px;border-radius:16px;border:1px solid var(--line);margin-bottom:22px;position:relative;z-index:0;background:#0b1f17}
+.leaflet-popup-content{color:#222;font:13px/1.45 "Segoe UI",sans-serif}
 code{color:var(--muted);font-size:12px}
 input.nm{width:130px;padding:5px 8px;border-radius:8px;font-size:13px}
 button.okb{padding:4px 10px;font-size:12.5px;border-radius:8px;background:var(--gold);color:#0f2a20;border-color:var(--gold);font-weight:700}
@@ -98,6 +100,9 @@ button.okb{padding:4px 10px;font-size:12.5px;border-radius:8px;background:var(--
       <div class="box"><h3>Provenance</h3><div class="bars" id="b-ref"></div></div>
     </div>
 
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Carte des visiteurs</h2><div class="row"><span class="sub" id="mapn"></span><button id="m-sousse">Sousse</button><button id="m-all">Tous les points</button></div></div>
+    <div id="map"></div>
+
     <h2>Top 5 des visiteurs les plus fidèles</h2>
     <div class="tw"><table><thead><tr><th>#</th><th>Nom du visiteur</th><th>Modèle</th><th>Nb de visites</th><th>Temps total</th><th>Lieu</th></tr></thead><tbody id="top5"></tbody></table></div>
 
@@ -108,6 +113,8 @@ button.okb{padding:4px 10px;font-size:12.5px;border-radius:8px;background:var(--
     <div class="tw"><table><thead><tr><th>Date</th><th>Site</th><th>Visiteur</th><th>Modèle</th><th>Système</th><th>Navigateur</th><th>Durée</th><th>Écran</th><th>Langue</th><th>Lieu</th><th>Provenance</th></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
 </div>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="assets/config.js"></script>
 <script>
 const C = window.AV_CFG, $ = s => document.querySelector(s);
@@ -274,8 +281,33 @@ function render(){
   $("#rows").innerHTML = data.slice(0,500).map(v=>`<tr><td>${fdate(v.created_at)}</td><td>${esc(v.site)}</td><td>${names[v.visitor]?`<b>${esc(names[v.visitor])}</b>`:`<code>${esc(short(v.visitor))}</code>`}</td><td>${esc(nice(v.model)||"")}</td><td>${esc(v.os||"")}</td><td>${esc(v.browser||"")}</td><td>${fdur(sdur(v))}</td><td>${esc(v.screen||"")}</td><td>${esc(v.lang||"")}</td><td>${posLink(v)}</td><td>${esc(v.referrer||"")}</td></tr>`).join("") || `<tr><td colspan="11" class="sub">Aucune visite sur cette période</td></tr>`;
   $("#who").textContent = ($("#scope").value==="all"?"Les 2 sites":$("#scope").value)+" · "+(d1==="all"?"toute la période":d1===d2?d1:d1+" → "+d2)+" · "+data.length+" visite(s)";
   document.querySelectorAll("#quick button").forEach(b=>b.classList.toggle("on",b.dataset.q===curQ));
+  drawMap();
   resolvePlaces();
 }
+// ---- map (Leaflet + OpenStreetMap tiles; only the map area is requested, no visitor data leaves this page) ----
+const SOUSSE = [35.8256, 10.6084];
+let map = null, mlayer = null, mpts = [];
+function drawMap(){
+  if(typeof L==="undefined"){ $("#map").innerHTML = '<p class="sub" style="padding:16px">Carte indisponible (pas de connexion ?)</p>'; return; }
+  if(!map){
+    map = L.map("map").setView(SOUSSE, 12);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+    mlayer = L.layerGroup().addTo(map);
+    setTimeout(()=>map.invalidateSize(),250);
+  }
+  mlayer.clearLayers(); mpts = [];
+  data.forEach(v=>{
+    const g = geo[v.sid]; if(!g) return;
+    const nm = names[v.visitor] ? "<b>"+esc(names[v.visitor])+"</b><br>" : "";
+    L.circleMarker([g.lat,g.lon],{radius:8,color:"#0f2a20",weight:2,fillColor:"#e3b25a",fillOpacity:.7}).addTo(mlayer)
+      .bindPopup(nm+esc(nice(v.model)||v.device||"")+"<br>"+fdate(v.created_at)+"<br>Durée : "+fdur(sdur(v))+"<br>"+esc(v.site)+" · ±"+(g.acc||"?")+" m<br><a target=\"_blank\" rel=\"noopener\" href=\"https://www.google.com/maps?q="+g.lat+","+g.lon+"\">Ouvrir dans Maps</a>");
+    mpts.push([g.lat,g.lon]);
+  });
+  $("#mapn").textContent = mpts.length+" point(s)";
+  map.setView(SOUSSE, 12);
+}
+$("#m-sousse").onclick = () => map && map.setView(SOUSSE, 12);
+$("#m-all").onclick = () => { if(map && mpts.length) map.fitBounds(mpts,{padding:[30,30],maxZoom:16}); };
 let curQ = "today";
 function quick(q){
   const t = tday(Date.now()); curQ = q;
