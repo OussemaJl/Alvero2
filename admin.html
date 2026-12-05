@@ -162,7 +162,7 @@ async function saveName(id, name){
   if(name) names[id]=name; else delete names[id];
   render();
 }
-document.addEventListener("click",e=>{ const b=e.target.closest(".okb"); if(!b) return; const i=document.querySelector(`.nm[data-v="${CSS.escape(b.dataset.v)}"]`); saveName(b.dataset.v,i?i.value:""); });
+document.addEventListener("click",e=>{ const b=e.target.closest(".okb"); if(!b) return; const i=b.previousElementSibling; saveName(b.dataset.v,i?i.value:""); });
 document.addEventListener("keydown",e=>{ if(e.key==="Enter" && e.target.classList&&e.target.classList.contains("nm")) saveName(e.target.dataset.v,e.target.value); });
 let geoBusy = false;
 async function resolvePlaces(){
