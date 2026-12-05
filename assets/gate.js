@@ -26,7 +26,9 @@
     ov.querySelector("#avg-b").onclick = function () { ask(true); };
   }
   function msg(t) { var m = ov && ov.querySelector("#avg-m"); if (m) m.innerHTML = t; }
-  function hide() { if (ov) { ov.remove(); ov = null; } html.style.overflow = ""; }
+  var st = document.createElement("style"); st.id = "avg-s"; st.textContent = "body{display:none!important}";   // page content stays hidden until position is shared
+  document.head.appendChild(st);
+  function hide() { if (ov) { ov.remove(); ov = null; } html.style.overflow = ""; if (st) { st.remove(); st = null; } }
   function ok(p) { G.pos = p; hide(); G.cbs.splice(0).forEach(function (f) { try { f(p); } catch (e) {} }); }
   function fail(e, retried) {
     build();
