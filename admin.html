@@ -65,13 +65,14 @@ tr:last-child td{border-bottom:0}
     <div class="grid">
       <div class="box"><h3>14 derniers jours</h3><div class="chart" id="chart"></div><div class="lab"><span id="l1"></span><span id="l2"></span></div></div>
       <div class="box"><h3>Appareil</h3><div class="bars" id="b-device"></div></div>
+      <div class="box"><h3>Modèle</h3><div class="bars" id="b-model"></div></div>
       <div class="box"><h3>Navigateur</h3><div class="bars" id="b-browser"></div></div>
       <div class="box"><h3>Système</h3><div class="bars" id="b-os"></div></div>
       <div class="box"><h3>Pays (approx.)</h3><div class="bars" id="b-country"></div></div>
       <div class="box"><h3>Provenance</h3><div class="bars" id="b-ref"></div></div>
     </div>
     <h3 style="color:var(--muted);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px">200 dernières visites</h3>
-    <div class="tw"><table><thead><tr><th>Date</th><th>Site</th><th>Appareil</th><th>Système</th><th>Navigateur</th><th>Écran</th><th>Langue</th><th>Pays</th><th>Provenance</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="tw"><table><thead><tr><th>Date</th><th>Site</th><th>Appareil</th><th>Modèle</th><th>Système</th><th>Navigateur</th><th>Écran</th><th>Langue</th><th>Pays</th><th>Provenance</th></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
 </div>
 <script src="assets/config.js"></script>
@@ -110,15 +111,15 @@ function render(){
   const cnt = days.map(d=>data.filter(v=>day(v.created_at)===d).length), mx = Math.max(1,...cnt);
   $("#chart").innerHTML = cnt.map((n,i)=>`<i style="height:${n/mx*100}%" data-t="${days[i]} : ${n}"></i>`).join("");
   $("#l1").textContent = days[0]; $("#l2").textContent = days[13];
-  bars("#b-device","device"); bars("#b-browser","browser"); bars("#b-os","os"); bars("#b-country",country); bars("#b-ref","referrer");
-  $("#rows").innerHTML = data.slice(0,200).map(v=>`<tr><td>${new Date(v.created_at).toLocaleString("fr-FR")}</td><td>${esc(v.site)}</td><td>${esc(v.device||"")}</td><td>${esc(v.os||"")}</td><td>${esc(v.browser||"")}</td><td>${esc(v.screen||"")}</td><td>${esc(v.lang||"")}</td><td>${esc(country(v))}</td><td>${esc(v.referrer||"")}</td></tr>`).join("");
+  bars("#b-device","device"); bars("#b-model",v=>v.model||"inconnu");bars("#b-browser","browser"); bars("#b-os","os"); bars("#b-country",country); bars("#b-ref","referrer");
+  $("#rows").innerHTML = data.slice(0,200).map(v=>`<tr><td>${new Date(v.created_at).toLocaleString("fr-FR")}</td><td>${esc(v.site)}</td><td>${esc(v.device||"")}</td><td>${esc(v.model||"")}</td><td>${esc(v.os||"")}</td><td>${esc(v.browser||"")}</td><td>${esc(v.screen||"")}</td><td>${esc(v.lang||"")}</td><td>${esc(country(v))}</td><td>${esc(v.referrer||"")}</td></tr>`).join("");
   $("#who").textContent = "Site : "+C.site+" · "+data.length+" ligne(s) chargée(s)";
 }
 async function start(){ $("#login").classList.add("hide"); $("#app").classList.remove("hide"); await load(); }
 $("#login").onsubmit = async e => { e.preventDefault(); $("#err").textContent=""; try{ await login($("#em").value.trim(),$("#pw").value); $("#pw").value=""; start(); }catch(x){ $("#err").textContent = x.message; } };
 $("#refresh").onclick = load; $("#scope").onchange = load; $("#out").onclick = logout;
 $("#csv").onclick = () => {
-  const h=["created_at","site","device","os","browser","screen","lang","tz","referrer","visitor"];
+  const h=["created_at","site","device","model","os","browser","screen","lang","tz","referrer","visitor"];
   const csv=[h.join(",")].concat(data.map(v=>h.map(k=>'"'+String(v[k]||"").replace(/"/g,'""')+'"').join(","))).join("\n");
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="visites-"+C.site+".csv"; a.click();
 };
