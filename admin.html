@@ -61,7 +61,7 @@ code{color:var(--muted);font-size:12px}
     <div class="bar">
       <div><h1>Journal des visites</h1><div class="sub" id="who"></div></div>
       <div class="row">
-        <select id="scope"><option value="this">Ce site</option><option value="all">Tous les sites</option></select>
+        <select id="scope"><option value="Alvero1">Site 1 (Alvero1)</option><option value="Alvero2">Site 2 (Alvero2)</option><option value="all">Les 2 sites</option></select>
         <button id="refresh">Actualiser</button>
         <button id="csv">Exporter CSV</button>
         <button id="out">Déconnexion</button>
@@ -92,11 +92,14 @@ code{color:var(--muted);font-size:12px}
       <div class="box"><h3>Provenance</h3><div class="bars" id="b-ref"></div></div>
     </div>
 
+    <h2>Top 5 des visiteurs les plus fidèles</h2>
+    <div class="tw"><table><thead><tr><th>#</th><th>Visiteur</th><th>Modèle</th><th>Nb de visites</th><th>Temps total</th><th>Position</th></tr></thead><tbody id="top5"></tbody></table></div>
+
     <h2>Par visiteur</h2>
-    <div class="tw"><table><thead><tr><th>Visiteur</th><th>Modèle</th><th>Appareil</th><th>Pays</th><th>Nb de visites</th><th>Temps total</th><th>Temps moyen</th><th>Dernière visite</th></tr></thead><tbody id="vrows"></tbody></table></div>
+    <div class="tw"><table><thead><tr><th>Visiteur</th><th>Modèle</th><th>Appareil</th><th>Pays</th><th>Nb de visites</th><th>Temps total</th><th>Temps moyen</th><th>Position</th><th>Dernière visite</th></tr></thead><tbody id="vrows"></tbody></table></div>
 
     <h2>Journal des visites</h2>
-    <div class="tw"><table><thead><tr><th>Date</th><th>Site</th><th>Visiteur</th><th>Modèle</th><th>Système</th><th>Navigateur</th><th>Durée</th><th>Écran</th><th>Langue</th><th>Pays</th><th>Provenance</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="tw"><table><thead><tr><th>Date</th><th>Site</th><th>Visiteur</th><th>Modèle</th><th>Système</th><th>Navigateur</th><th>Durée</th><th>Position</th><th>Écran</th><th>Langue</th><th>Pays</th><th>Provenance</th></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
 </div>
 <script src="assets/config.js"></script>
@@ -119,14 +122,19 @@ const SAMSUNG = {
   M546:"Galaxy M54 5G",M346:"Galaxy M34 5G",M146:"Galaxy M14 5G",M135:"Galaxy M13",M236:"Galaxy M23 5G",
   X710:"Galaxy Tab S9",X810:"Galaxy Tab S9+",X910:"Galaxy Tab S9 Ultra",X200:"Galaxy Tab A9+",X110:"Galaxy Tab A9"
 };
+// Xiaomi / Redmi / POCO model numbers (verified ones; unknown codes are shown as-is)
+const XIAOMI = {"21121119SG":"Redmi 10 (2022)","22011119UY":"Redmi 10 (2022)","220333QNY":"Redmi 10C","220333QAG":"Redmi 10C"};
 function nice(m){
   if(!m) return "";
+  const x = m.replace(/^Xiaomi\s+/i,"").trim().toUpperCase();
+  if(XIAOMI[x]) return "Xiaomi "+XIAOMI[x]+" ("+x+")";
   const s = m.match(/SM-([A-Z]\d{3})/i);
   if(s){ const k = s[1].toUpperCase(); return SAMSUNG[k] ? "Samsung "+SAMSUNG[k] : m; }
   return m;
 }
 
-let token = sessionStorage.getItem("av_tok"), data = [], dur = {};
+let token = sessionStorage.getItem("av_tok"), data = [], dur = {}, geo = {};
+const posLink = v => { const g = geo[v.sid]; return g ? `<a href="https://www.google.com/maps?q=${g.lat},${g.lon}" target="_blank" rel="noopener" style="color:var(--gold)">📍 Voir (±${g.acc||"?"} m)</a>` : "–"; };
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const tday = d => new Date(d).toLocaleDateString("fr-CA",{timeZone:"Africa/Tunis"});          // YYYY-MM-DD in Tunis time
 const thour = d => +new Date(d).toLocaleString("en-GB",{timeZone:"Africa/Tunis",hour:"2-digit",hour12:false}).slice(0,2) % 24;
@@ -157,13 +165,15 @@ async function load(){
   $("#d1").value = d1; $("#d2").value = d2;
   const lo = d1==="all" ? "" : "&created_at=gte."+encodeURIComponent(d1+"T00:00:00+01:00");
   const hi = d1==="all" ? "" : "&created_at=lt."+encodeURIComponent(addDays(d2,1)+"T00:00:00+01:00");
-  const site = $("#scope").value==="this" ? "&site=eq."+encodeURIComponent(C.site) : "";
+  const site = $("#scope").value==="all" ? "" : "&site=eq."+encodeURIComponent($("#scope").value);
   try{
     data = await fetchAll("/rest/v1/visits?select=*&order=created_at.desc"+lo+hi+site);
     dur = {};
     let pings = [];
     try{ pings = await fetchAll("/rest/v1/visit_pings?select=sid,seconds&order=id.asc"+lo+site); }catch(e){ if(e.message==="401") return; }
     pings.forEach(p=>{ if(p.seconds>(dur[p.sid]||0)) dur[p.sid]=p.seconds; });
+    geo = {};
+    try{ (await fetchAll("/rest/v1/visit_geo?select=sid,lat,lon,acc&order=id.asc"+lo+site)).forEach(g=>geo[g.sid]=g); }catch(e){ if(e.message==="401") return; }
   }catch(e){ if(e.message!=="401") $("#who").textContent = e.message; return; }
   render();
 }
@@ -203,10 +213,14 @@ function render(){
   // per visitor
   const vm = {};
   data.forEach(v=>{ const k=v.visitor||"?"; const o = vm[k] || (vm[k]={id:k,n:0,t:0,last:v.created_at,model:"",device:"",v}); o.n++; o.t+=sdur(v); if(!o.model && v.model) o.model=v.model; if(!o.device) o.device=v.device; if(v.created_at>o.last) o.last=v.created_at; });
-  $("#vrows").innerHTML = Object.values(vm).sort((a,b)=>b.n-a.n || b.t-a.t).map(o=>`<tr><td><code>${esc(short(o.id))}</code></td><td>${esc(nice(o.model)||"–")}</td><td>${esc(o.device||"")}</td><td>${esc(country(o.v))}</td><td><b>${o.n}</b></td><td>${fdur(o.t)}</td><td>${fdur(o.t/o.n)}</td><td>${fdate(o.last)}</td></tr>`).join("") || `<tr><td colspan="8" class="sub">Aucune visite sur cette période</td></tr>`;
+  data.forEach(v=>{ const o=vm[v.visitor||"?"]; if(geo[v.sid] && (!o.g || v.created_at>o.gAt)){ o.g=v; o.gAt=v.created_at; } });
+  const vis = Object.values(vm).sort((a,b)=>b.n-a.n || b.t-a.t);
+  const pl = o => o.g ? posLink(o.g) : "–";
+  $("#top5").innerHTML = vis.slice(0,5).map((o,i)=>`<tr><td>${i+1}</td><td><code>${esc(short(o.id))}</code></td><td>${esc(nice(o.model)||"–")}</td><td><b>${o.n}</b></td><td>${fdur(o.t)}</td><td>${pl(o)}</td></tr>`).join("") || `<tr><td colspan="6" class="sub">Aucune visite</td></tr>`;
+  $("#vrows").innerHTML = vis.map(o=>`<tr><td><code>${esc(short(o.id))}</code></td><td>${esc(nice(o.model)||"–")}</td><td>${esc(o.device||"")}</td><td>${esc(country(o.v))}</td><td><b>${o.n}</b></td><td>${fdur(o.t)}</td><td>${fdur(o.t/o.n)}</td><td>${pl(o)}</td><td>${fdate(o.last)}</td></tr>`).join("") || `<tr><td colspan="9" class="sub">Aucune visite sur cette période</td></tr>`;
 
-  $("#rows").innerHTML = data.slice(0,500).map(v=>`<tr><td>${fdate(v.created_at)}</td><td>${esc(v.site)}</td><td><code>${esc(short(v.visitor))}</code></td><td>${esc(nice(v.model)||"")}</td><td>${esc(v.os||"")}</td><td>${esc(v.browser||"")}</td><td>${fdur(sdur(v))}</td><td>${esc(v.screen||"")}</td><td>${esc(v.lang||"")}</td><td>${esc(country(v))}</td><td>${esc(v.referrer||"")}</td></tr>`).join("") || `<tr><td colspan="11" class="sub">Aucune visite sur cette période</td></tr>`;
-  $("#who").textContent = "Site : "+C.site+" · "+(d1==="all"?"toute la période":d1===d2?d1:d1+" → "+d2)+" · "+data.length+" visite(s)";
+  $("#rows").innerHTML = data.slice(0,500).map(v=>`<tr><td>${fdate(v.created_at)}</td><td>${esc(v.site)}</td><td><code>${esc(short(v.visitor))}</code></td><td>${esc(nice(v.model)||"")}</td><td>${esc(v.os||"")}</td><td>${esc(v.browser||"")}</td><td>${fdur(sdur(v))}</td><td>${posLink(v)}</td><td>${esc(v.screen||"")}</td><td>${esc(v.lang||"")}</td><td>${esc(country(v))}</td><td>${esc(v.referrer||"")}</td></tr>`).join("") || `<tr><td colspan="12" class="sub">Aucune visite sur cette période</td></tr>`;
+  $("#who").textContent = ($("#scope").value==="all"?"Les 2 sites":$("#scope").value)+" · "+(d1==="all"?"toute la période":d1===d2?d1:d1+" → "+d2)+" · "+data.length+" visite(s)";
   document.querySelectorAll("#quick button").forEach(b=>b.classList.toggle("on",b.dataset.q===curQ));
 }
 let curQ = "today";
@@ -222,8 +236,9 @@ $("#refresh").onclick = load; $("#scope").onchange = load; $("#out").onclick = l
 document.querySelectorAll("#quick button").forEach(b=>b.onclick=()=>quick(b.dataset.q));
 $("#apply").onclick = () => { let a=$("#d1").value, b=$("#d2").value; if(!a) return; if(!b) b=a; if(b<a) [a,b]=[b,a]; d1=a; d2=b; curQ=""; load(); };
 $("#csv").onclick = () => {
-  const h=["created_at","site","visitor","device","model","os","browser","screen","lang","tz","referrer","seconds"];
-  const csv=[h.join(",")].concat(data.map(v=>h.map(k=>'"'+String(k==="seconds"?sdur(v):k==="model"?nice(v.model):(v[k]||"")).replace(/"/g,'""')+'"').join(","))).join("\n");
+  const h=["created_at","site","visitor","device","model","os","browser","screen","lang","tz","referrer","seconds","lat","lon"];
+  const val=(v,k)=>k==="seconds"?sdur(v):k==="model"?nice(v.model):k==="lat"||k==="lon"?(geo[v.sid]?geo[v.sid][k]:""):(v[k]||"");
+  const csv=[h.join(",")].concat(data.map(v=>h.map(k=>'"'+String(val(v,k)).replace(/"/g,'""')+'"').join(","))).join("\n");
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"})); a.download="visites-"+C.site+"-"+d1+"_"+d2+".csv"; a.click();
 };
 if(token) start();

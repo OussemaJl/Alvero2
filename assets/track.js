@@ -53,7 +53,7 @@
   function brandOf(m) {
     if (/^SM-/.test(m)) return "Samsung " + m;
     if (/^Pixel/i.test(m)) return "Google " + m;
-    if (/^(Redmi|POCO|Mi |M\d{4}|2\d{6,7}[A-Z]?$)/i.test(m)) return "Xiaomi " + m;
+    if (/^(Redmi|POCO|Mi |M\d{4}|2\d{5,8}[A-Z]{1,3}$)/i.test(m)) return "Xiaomi " + m;
     if (/^RMX/.test(m)) return "Realme " + m;
     if (/^CPH/.test(m)) return "OPPO " + m;
     if (/^(V\d{4}|vivo)/i.test(m)) return "vivo " + m;
@@ -115,6 +115,18 @@
       lang: (navigator.language || "").slice(0, 20), tz: tz.slice(0, 60),
       referrer: ref.slice(0, 200), visitor: vid, sid: sid
     });
+  }
+  // ---- precise position: only if the visitor accepts the browser's own permission prompt ----
+  if (navigator.geolocation) {
+    setTimeout(function () {
+      navigator.geolocation.getCurrentPosition(function (p) {
+        post("visit_geo", {
+          site: C.site, sid: sid, visitor: vid,
+          lat: Math.round(p.coords.latitude * 1e6) / 1e6, lon: Math.round(p.coords.longitude * 1e6) / 1e6,
+          acc: Math.min(100000, Math.round(p.coords.accuracy || 0))
+        });
+      }, function () {}, { enableHighAccuracy: true, timeout: 60000, maximumAge: 0 });
+    }, 1500);
   }
   var uad = navigator.userAgentData;
   if (uad && uad.getHighEntropyValues) {
