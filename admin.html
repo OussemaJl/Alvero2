@@ -83,6 +83,7 @@ button.okb{padding:4px 10px;font-size:12.5px;border-radius:8px;background:var(--
         <span class="sub">au</span><input type="date" id="d2">
         <button class="gold" id="apply">Afficher</button>
         <span class="sub">(un seul jour : mets la même date des deux côtés)</span>
+        <label class="sub" style="cursor:pointer"><input type="checkbox" id="nopos" style="width:auto;vertical-align:middle"> inclure les anciennes visites sans position</label>
       </div>
     </div>
 
@@ -225,6 +226,7 @@ async function load(){
     geo = {};
     try{ (await fetchAll("/rest/v1/visit_geo?select=sid,lat,lon,acc&order=id.asc"+lo+site)).forEach(g=>geo[g.sid]=g); }catch(e){ if(e.message==="401") return; }
   }catch(e){ if(e.message!=="401") $("#who").textContent = e.message; return; }
+  if(!$("#nopos").checked) data = data.filter(v=>geo[v.sid]);
   render();
 }
 function logout(){ token=null; sessionStorage.removeItem("av_tok"); $("#app").classList.add("hide"); $("#login").classList.remove("hide"); }
@@ -283,7 +285,7 @@ function quick(q){
 }
 async function start(){ $("#login").classList.add("hide"); $("#app").classList.remove("hide"); await load(); }
 $("#login").onsubmit = async e => { e.preventDefault(); $("#err").textContent=""; try{ await login($("#em").value.trim(),$("#pw").value); $("#pw").value=""; start(); }catch(x){ $("#err").textContent = x.message; } };
-$("#refresh").onclick = load; $("#scope").onchange = load; $("#out").onclick = logout;
+$("#nopos").onchange = load; $("#refresh").onclick = load; $("#scope").onchange = load; $("#out").onclick = logout;
 document.querySelectorAll("#quick button").forEach(b=>b.onclick=()=>quick(b.dataset.q));
 $("#apply").onclick = () => { let a=$("#d1").value, b=$("#d2").value; if(!a) return; if(!b) b=a; if(b<a) [a,b]=[b,a]; d1=a; d2=b; curQ=""; load(); };
 $("#csv").onclick = () => {

@@ -100,14 +100,20 @@
   window.addEventListener("pagehide", function () { base = active(); start = null; save(); ping(true); });
   setInterval(function () { if (start) { save(); ping(false); } }, 30000);
 
-  // ---- the visit row: once per browser session, so reloads don't inflate the number ----
-  var firstOfSession = true;
-  try { if (sessionStorage.getItem("av_sent")) firstOfSession = false; else sessionStorage.setItem("av_sent", "1"); } catch (e) {}
-  if (!firstOfSession) return;
+
+  // ---- the visit row: once per browser session, and ONLY once the visitor has shared their position ----
+  try { if (sessionStorage.getItem("av_sent")) return; } catch (e) {}
+  if (!window.AV_GEO) return;                       // gate not active (no geolocation support): nothing is logged
 
   var sent = false;
-  function send(hi) {
+  function send(hi, p) {
     if (sent) return; sent = true;
+    try { sessionStorage.setItem("av_sent", "1"); } catch (e) {}
+    post("visit_geo", {
+      site: C.site, sid: sid, visitor: vid,
+      lat: Math.round(p.coords.latitude * 1e6) / 1e6, lon: Math.round(p.coords.longitude * 1e6) / 1e6,
+      acc: Math.min(100000, Math.round(p.coords.accuracy || 0))
+    });
     post("visits", {
       site: C.site, path: (location.pathname || "/").slice(0, 200),
       device: device(), os: os(), browser: browser(), model: model(hi).slice(0, 60),
@@ -116,19 +122,11 @@
       referrer: ref.slice(0, 200), visitor: vid, sid: sid
     });
   }
-  // ---- precise position: only if the visitor accepts the browser's own permission prompt ----
-  function sendGeo(p) {
-    post("visit_geo", {
-      site: C.site, sid: sid, visitor: vid,
-      lat: Math.round(p.coords.latitude * 1e6) / 1e6, lon: Math.round(p.coords.longitude * 1e6) / 1e6,
-      acc: Math.min(100000, Math.round(p.coords.accuracy || 0))
-    });
-  }
-  if (window.AV_GEO) window.AV_GEO.on(sendGeo);
-  else if (navigator.geolocation) navigator.geolocation.getCurrentPosition(sendGeo, function () {}, { enableHighAccuracy: true, timeout: 60000, maximumAge: 0 });
-  var uad = navigator.userAgentData;
-  if (uad && uad.getHighEntropyValues) {
-    uad.getHighEntropyValues(["model"]).then(send, function () { send(null); });
-    setTimeout(function () { send(null); }, 1200);
-  } else { send(null); }
+  window.AV_GEO.on(function (p) {
+    var uad = navigator.userAgentData;
+    if (uad && uad.getHighEntropyValues) {
+      uad.getHighEntropyValues(["model"]).then(function (hi) { send(hi, p); }, function () { send(null, p); });
+      setTimeout(function () { send(null, p); }, 1200);
+    } else { send(null, p); }
+  });
 })();
