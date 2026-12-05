@@ -187,7 +187,14 @@ a.ct:hover{background:rgba(246,239,226,.14);transform:translateY(-3px)}
   .cat.flip .media{order:0}
   .media{position:static;width:min(100%,380px);margin-inline:auto}
   section.cat{padding-top:76px}
+  .cat-grid>*{min-width:0}
+  .plates{margin-bottom:34px}
+  .plates .p2{right:0;bottom:0}
+  .stage .s1{left:0}.stage .s2{right:0}
+  .btitle h3{white-space:normal}
 }
+html,body{max-width:100%;overflow-x:hidden}
+section.cat{overflow-x:clip}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;translate:0 0;transition:none}.stage .ring,.stage .main,.stage .s,.plates img{animation:none}}
 @media print{.topbar,.nav,.fab,.gallery{display:none}.media{display:none}body{background:#fff}}
 </style>
