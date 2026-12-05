@@ -117,17 +117,15 @@
     });
   }
   // ---- precise position: only if the visitor accepts the browser's own permission prompt ----
-  if (navigator.geolocation) {
-    setTimeout(function () {
-      navigator.geolocation.getCurrentPosition(function (p) {
-        post("visit_geo", {
-          site: C.site, sid: sid, visitor: vid,
-          lat: Math.round(p.coords.latitude * 1e6) / 1e6, lon: Math.round(p.coords.longitude * 1e6) / 1e6,
-          acc: Math.min(100000, Math.round(p.coords.accuracy || 0))
-        });
-      }, function () {}, { enableHighAccuracy: true, timeout: 60000, maximumAge: 0 });
-    }, 1500);
+  function sendGeo(p) {
+    post("visit_geo", {
+      site: C.site, sid: sid, visitor: vid,
+      lat: Math.round(p.coords.latitude * 1e6) / 1e6, lon: Math.round(p.coords.longitude * 1e6) / 1e6,
+      acc: Math.min(100000, Math.round(p.coords.accuracy || 0))
+    });
   }
+  if (window.AV_GEO) window.AV_GEO.on(sendGeo);
+  else if (navigator.geolocation) navigator.geolocation.getCurrentPosition(sendGeo, function () {}, { enableHighAccuracy: true, timeout: 60000, maximumAge: 0 });
   var uad = navigator.userAgentData;
   if (uad && uad.getHighEntropyValues) {
     uad.getHighEntropyValues(["model"]).then(send, function () { send(null); });
