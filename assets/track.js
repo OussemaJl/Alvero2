@@ -1,4 +1,4 @@
-/* Al Vero — anonymous visit counter (device type, browser, language, timezone).
+/* Al Vero — anonymous visit counter (device type, browser, language, timezone, time on site).
    No IP address, no precise location, no name/phone. Needs assets/config.js */
 (function () {
   "use strict";
@@ -34,8 +34,9 @@
     if (/Safari/.test(ua)) return "Safari";
     return "Autre";
   }
+  function rnd() { return Math.random().toString(36).slice(2, 12) + Date.now().toString(36); }
   var vid = "";
-  try { vid = localStorage.getItem("av_vid"); if (!vid) { vid = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem("av_vid", vid); } } catch (e) {}
+  try { vid = localStorage.getItem("av_vid"); if (!vid) { vid = rnd(); localStorage.setItem("av_vid", vid); } } catch (e) {}
   var ref = "";
   try { ref = document.referrer ? new URL(document.referrer).hostname : "direct"; } catch (e) { ref = "direct"; }
   if (ref === location.hostname) ref = "interne";
@@ -56,7 +57,6 @@
     if (/^RMX/.test(m)) return "Realme " + m;
     if (/^CPH/.test(m)) return "OPPO " + m;
     if (/^(V\d{4}|vivo)/i.test(m)) return "vivo " + m;
-    if (/^(TECNO|Infinix|itel)/i.test(m)) return m;
     return m;
   }
   function model(hi) {
@@ -71,24 +71,50 @@
     return "";
   }
 
-  // one count per browser session, so reloads don't inflate the number
-  try { if (sessionStorage.getItem("av_sent")) return; sessionStorage.setItem("av_sent", "1"); } catch (e) {}
-
-  var sent = false;
-  function send(hi) {
-    if (sent) return; sent = true;
-    var row = {
-      site: C.site, path: (location.pathname || "/").slice(0, 200),
-      device: device(), os: os(), browser: browser(), model: model(hi).slice(0, 60),
-      screen: (screen.width || 0) + "x" + (screen.height || 0),
-      lang: (navigator.language || "").slice(0, 20), tz: tz.slice(0, 60),
-      referrer: ref.slice(0, 200), visitor: vid
-    };
-    fetch(C.url + "/rest/v1/visits", {
+  function post(table, row) {
+    return fetch(C.url + "/rest/v1/" + table, {
       method: "POST", keepalive: true,
       headers: { "Content-Type": "application/json", apikey: C.key, Authorization: "Bearer " + C.key, Prefer: "return=minimal" },
       body: JSON.stringify(row)
     }).catch(function () {});
+  }
+
+  // ---- session id + active time (only while the page is visible) ----
+  var sid = "";
+  try { sid = sessionStorage.getItem("av_sid"); if (!sid) { sid = rnd(); sessionStorage.setItem("av_sid", sid); } } catch (e) { sid = rnd(); }
+  var base = 0; try { base = parseFloat(sessionStorage.getItem("av_t")) || 0; } catch (e) {}
+  var start = document.visibilityState === "visible" ? Date.now() : null;
+  var lastSent = -1;
+  function active() { return base + (start ? (Date.now() - start) / 1000 : 0); }
+  function save() { try { sessionStorage.setItem("av_t", String(active())); } catch (e) {} }
+  function ping(force) {
+    var s = Math.min(7200, Math.round(active()));
+    if (s < 1 || (!force && s === lastSent)) return;
+    lastSent = s;
+    post("visit_pings", { site: C.site, sid: sid, visitor: vid, seconds: s });
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") { base = active(); start = null; save(); ping(true); }
+    else { start = Date.now(); }
+  });
+  window.addEventListener("pagehide", function () { base = active(); start = null; save(); ping(true); });
+  setInterval(function () { if (start) { save(); ping(false); } }, 30000);
+
+  // ---- the visit row: once per browser session, so reloads don't inflate the number ----
+  var firstOfSession = true;
+  try { if (sessionStorage.getItem("av_sent")) firstOfSession = false; else sessionStorage.setItem("av_sent", "1"); } catch (e) {}
+  if (!firstOfSession) return;
+
+  var sent = false;
+  function send(hi) {
+    if (sent) return; sent = true;
+    post("visits", {
+      site: C.site, path: (location.pathname || "/").slice(0, 200),
+      device: device(), os: os(), browser: browser(), model: model(hi).slice(0, 60),
+      screen: (screen.width || 0) + "x" + (screen.height || 0),
+      lang: (navigator.language || "").slice(0, 20), tz: tz.slice(0, 60),
+      referrer: ref.slice(0, 200), visitor: vid, sid: sid
+    });
   }
   var uad = navigator.userAgentData;
   if (uad && uad.getHighEntropyValues) {

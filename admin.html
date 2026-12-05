@@ -11,31 +11,37 @@
 body{background:var(--bg);color:var(--ink);font:400 15px/1.5 "Segoe UI",system-ui,sans-serif;min-height:100vh}
 .wrap{width:min(1100px,100% - 32px);margin:0 auto;padding:28px 0 60px}
 h1{font:400 28px Georgia,serif;color:var(--gold)}
+h2{color:var(--muted);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:6px 0 10px;font-weight:600}
 .sub{color:var(--muted);font-size:13px;margin-top:2px}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-button,select{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+button,select,input[type=date]{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 13px;cursor:pointer;color-scheme:dark}
+button.on{background:var(--gold);color:#0f2a20;font-weight:700;border-color:var(--gold)}
 button.gold{background:var(--gold);color:#0f2a20;font-weight:700;border-color:var(--gold)}
 input{font:inherit;width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0b1f17;color:var(--ink)}
+input[type=date]{width:auto;padding:8px 10px}
 .login{max-width:360px;margin:12vh auto 0;background:var(--card);padding:28px;border-radius:18px;border:1px solid var(--line);display:grid;gap:12px}
 .err{color:#ff9a8a;font-size:13px;min-height:18px}
+.filters{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:18px;display:grid;gap:10px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
 .c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-.c b{display:block;font:400 34px/1.1 Georgia,serif;color:var(--gold)}.c span{color:var(--muted);font-size:13px}
+.c b{display:block;font:400 30px/1.1 Georgia,serif;color:var(--gold)}.c span{color:var(--muted);font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:22px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .box h3{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:12px}
-.chart{display:flex;align-items:flex-end;gap:4px;height:120px}
+.chart{display:flex;align-items:flex-end;gap:3px;height:120px}
 .chart i{flex:1;background:var(--gold);border-radius:4px 4px 0 0;min-height:2px;position:relative}
-.chart i:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#000;color:#fff;font:12px sans-serif;padding:3px 7px;border-radius:6px;white-space:nowrap}
+.chart i:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#000;color:#fff;font:12px sans-serif;padding:3px 7px;border-radius:6px;white-space:nowrap;z-index:2}
 .lab{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:6px}
-.bars div{display:grid;grid-template-columns:110px 1fr 40px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.bars div{display:grid;grid-template-columns:130px 1fr 40px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.bars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bars u{display:block;height:9px;border-radius:9px;background:var(--gold);text-decoration:none}
-.tw{overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--card);margin-bottom:22px;max-height:520px}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
 th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
 th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;position:sticky;top:0;background:var(--card)}
 tr:last-child td{border-bottom:0}
+code{color:var(--muted);font-size:12px}
 .hide{display:none!important}
 </style>
 </head>
@@ -61,9 +67,23 @@ tr:last-child td{border-bottom:0}
         <button id="out">Déconnexion</button>
       </div>
     </div>
+
+    <div class="filters">
+      <div class="row" id="quick">
+        <button data-q="today">Aujourd'hui</button><button data-q="yest">Hier</button>
+        <button data-q="7">7 jours</button><button data-q="30">30 jours</button><button data-q="all">Tout</button>
+      </div>
+      <div class="row">
+        <span class="sub">Du</span><input type="date" id="d1">
+        <span class="sub">au</span><input type="date" id="d2">
+        <button class="gold" id="apply">Afficher</button>
+        <span class="sub">(un seul jour : mets la même date des deux côtés)</span>
+      </div>
+    </div>
+
     <div class="cards" id="cards"></div>
     <div class="grid">
-      <div class="box"><h3>14 derniers jours</h3><div class="chart" id="chart"></div><div class="lab"><span id="l1"></span><span id="l2"></span></div></div>
+      <div class="box"><h3 id="ct">Visites</h3><div class="chart" id="chart"></div><div class="lab"><span id="l1"></span><span id="l2"></span></div></div>
       <div class="box"><h3>Appareil</h3><div class="bars" id="b-device"></div></div>
       <div class="box"><h3>Modèle</h3><div class="bars" id="b-model"></div></div>
       <div class="box"><h3>Navigateur</h3><div class="bars" id="b-browser"></div></div>
@@ -71,8 +91,12 @@ tr:last-child td{border-bottom:0}
       <div class="box"><h3>Pays (approx.)</h3><div class="bars" id="b-country"></div></div>
       <div class="box"><h3>Provenance</h3><div class="bars" id="b-ref"></div></div>
     </div>
-    <h3 style="color:var(--muted);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px">200 dernières visites</h3>
-    <div class="tw"><table><thead><tr><th>Date</th><th>Site</th><th>Appareil</th><th>Modèle</th><th>Système</th><th>Navigateur</th><th>Écran</th><th>Langue</th><th>Pays</th><th>Provenance</th></tr></thead><tbody id="rows"></tbody></table></div>
+
+    <h2>Par visiteur</h2>
+    <div class="tw"><table><thead><tr><th>Visiteur</th><th>Modèle</th><th>Appareil</th><th>Pays</th><th>Nb de visites</th><th>Temps total</th><th>Temps moyen</th><th>Dernière visite</th></tr></thead><tbody id="vrows"></tbody></table></div>
+
+    <h2>Journal des visites</h2>
+    <div class="tw"><table><thead><tr><th>Date</th><th>Site</th><th>Visiteur</th><th>Modèle</th><th>Système</th><th>Navigateur</th><th>Durée</th><th>Écran</th><th>Langue</th><th>Pays</th><th>Provenance</th></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
 </div>
 <script src="assets/config.js"></script>
@@ -80,48 +104,127 @@ tr:last-child td{border-bottom:0}
 const C = window.AV_CFG, $ = s => document.querySelector(s);
 const TZ = {"Africa/Tunis":"Tunisie","Africa/Algiers":"Algérie","Africa/Casablanca":"Maroc","Africa/Tripoli":"Libye","Africa/Cairo":"Égypte","Europe/Paris":"France","Europe/Berlin":"Allemagne","Europe/Rome":"Italie","Europe/Madrid":"Espagne","Europe/London":"Royaume-Uni","Europe/Brussels":"Belgique","Europe/Zurich":"Suisse","Europe/Amsterdam":"Pays-Bas","Europe/Istanbul":"Turquie","Asia/Riyadh":"Arabie saoudite","Asia/Dubai":"Émirats","Asia/Qatar":"Qatar","Asia/Kuwait":"Koweït","America/Montreal":"Canada","America/Toronto":"Canada","America/New_York":"États-Unis","America/Chicago":"États-Unis","America/Los_Angeles":"États-Unis"};
 const country = v => TZ[v.tz] || ((v.lang||"").split("-")[1] || "").toUpperCase() || v.tz || "?";
-let token = sessionStorage.getItem("av_tok"), data = [];
+
+// Samsung model codes -> marketing names (the part after "SM-", first 4 chars)
+const SAMSUNG = {
+  A366:"Galaxy A36 5G",A566:"Galaxy A56 5G",A266:"Galaxy A26 5G",A166:"Galaxy A16 5G",A165:"Galaxy A16",A065:"Galaxy A06",
+  A556:"Galaxy A55 5G",A356:"Galaxy A35 5G",A256:"Galaxy A25 5G",A156:"Galaxy A15 5G",A155:"Galaxy A15",A057:"Galaxy A05s",A055:"Galaxy A05",
+  A546:"Galaxy A54 5G",A346:"Galaxy A34 5G",A236:"Galaxy A23 5G",A245:"Galaxy A24",A145:"Galaxy A14",A146:"Galaxy A14 5G",A137:"Galaxy A13",A135:"Galaxy A13",
+  A536:"Galaxy A53 5G",A336:"Galaxy A33 5G",A235:"Galaxy A23",A525:"Galaxy A52",A526:"Galaxy A52 5G",A725:"Galaxy A72",A326:"Galaxy A32 5G",A325:"Galaxy A32",A127:"Galaxy A12",A125:"Galaxy A12",A515:"Galaxy A51",A505:"Galaxy A50",A715:"Galaxy A71",A217:"Galaxy A21s",A107:"Galaxy A10s",A205:"Galaxy A20",A305:"Galaxy A30",
+  S938:"Galaxy S25 Ultra",S936:"Galaxy S25+",S931:"Galaxy S25",S937:"Galaxy S25 Edge",S721:"Galaxy S24 FE",
+  S928:"Galaxy S24 Ultra",S926:"Galaxy S24+",S921:"Galaxy S24",S918:"Galaxy S23 Ultra",S916:"Galaxy S23+",S911:"Galaxy S23",S711:"Galaxy S23 FE",
+  S908:"Galaxy S22 Ultra",S906:"Galaxy S22+",S901:"Galaxy S22",S901:"Galaxy S22",
+  G998:"Galaxy S21 Ultra",G996:"Galaxy S21+",G991:"Galaxy S21",G781:"Galaxy S20 FE",
+  F956:"Galaxy Z Fold6",F741:"Galaxy Z Flip6",F946:"Galaxy Z Fold5",F731:"Galaxy Z Flip5",F936:"Galaxy Z Fold4",F721:"Galaxy Z Flip4",
+  M546:"Galaxy M54 5G",M346:"Galaxy M34 5G",M146:"Galaxy M14 5G",M135:"Galaxy M13",M236:"Galaxy M23 5G",
+  X710:"Galaxy Tab S9",X810:"Galaxy Tab S9+",X910:"Galaxy Tab S9 Ultra",X200:"Galaxy Tab A9+",X110:"Galaxy Tab A9"
+};
+function nice(m){
+  if(!m) return "";
+  const s = m.match(/SM-([A-Z]\d{3})/i);
+  if(s){ const k = s[1].toUpperCase(); return SAMSUNG[k] ? "Samsung "+SAMSUNG[k] : m; }
+  return m;
+}
+
+let token = sessionStorage.getItem("av_tok"), data = [], dur = {};
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tday = d => new Date(d).toLocaleDateString("fr-CA",{timeZone:"Africa/Tunis"});          // YYYY-MM-DD in Tunis time
+const thour = d => +new Date(d).toLocaleString("en-GB",{timeZone:"Africa/Tunis",hour:"2-digit",hour12:false}).slice(0,2) % 24;
+const fdate = d => new Date(d).toLocaleString("fr-FR",{timeZone:"Africa/Tunis"});
+const addDays = (s,n) => { const d = new Date(s+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+const fdur = s => { s=Math.round(s||0); if(!s) return "–"; if(s<60) return s+" s"; const m=Math.floor(s/60); if(m<60) return m+" min "+String(s%60).padStart(2,"0")+" s"; return Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min"; };
+const short = id => id ? id.slice(0,6) : "?";
 
 async function login(email, pw){
   const r = await fetch(C.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:C.key,"Content-Type":"application/json"},body:JSON.stringify({email,password:pw})});
   const j = await r.json(); if(!r.ok) throw new Error(j.error_description||j.msg||"Connexion refusée");
   token = j.access_token; sessionStorage.setItem("av_tok",token); localStorage.setItem("av_admin","1");
 }
+// PostgREST returns max 1000 rows per request -> page through with Range
+async function fetchAll(path){
+  let out = [];
+  for(let from=0; ; from+=1000){
+    const r = await fetch(C.url+path,{headers:{apikey:C.key,Authorization:"Bearer "+token,Range:from+"-"+(from+999),"Range-Unit":"items"}});
+    if(r.status===401){ logout(); throw new Error("401"); }
+    if(!r.ok) throw new Error("Erreur "+r.status);
+    const part = await r.json(); out = out.concat(part);
+    if(part.length<1000 || out.length>=50000) break;
+  }
+  return out;
+}
+let d1 = tday(Date.now()), d2 = d1;
 async function load(){
-  let q = "/rest/v1/visits?select=*&order=created_at.desc&limit=5000";
-  if($("#scope").value==="this") q += "&site=eq."+encodeURIComponent(C.site);
-  const r = await fetch(C.url+q,{headers:{apikey:C.key,Authorization:"Bearer "+token}});
-  if(r.status===401){ logout(); return; }
-  data = await r.json(); render();
+  $("#d1").value = d1; $("#d2").value = d2;
+  const lo = d1==="all" ? "" : "&created_at=gte."+encodeURIComponent(d1+"T00:00:00+01:00");
+  const hi = d1==="all" ? "" : "&created_at=lt."+encodeURIComponent(addDays(d2,1)+"T00:00:00+01:00");
+  const site = $("#scope").value==="this" ? "&site=eq."+encodeURIComponent(C.site) : "";
+  try{
+    data = await fetchAll("/rest/v1/visits?select=*&order=created_at.desc"+lo+hi+site);
+    dur = {};
+    let pings = [];
+    try{ pings = await fetchAll("/rest/v1/visit_pings?select=sid,seconds&order=id.asc"+lo+site); }catch(e){ if(e.message==="401") return; }
+    pings.forEach(p=>{ if(p.seconds>(dur[p.sid]||0)) dur[p.sid]=p.seconds; });
+  }catch(e){ if(e.message!=="401") $("#who").textContent = e.message; return; }
+  render();
 }
 function logout(){ token=null; sessionStorage.removeItem("av_tok"); $("#app").classList.add("hide"); $("#login").classList.remove("hide"); }
-const day = d => new Date(d).toLocaleDateString("fr-CA");
 function bars(el, key){
   const m = {}; data.forEach(v=>{const k=(typeof key==="function"?key(v):v[key])||"?"; m[k]=(m[k]||0)+1});
-  const e = Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,7), mx = e[0]?e[0][1]:1;
-  $(el).innerHTML = e.map(([k,n])=>`<div><span>${esc(k)}</span><u style="width:${Math.max(4,n/mx*100)}%"></u><b>${n}</b></div>`).join("") || '<span class="sub">Aucune donnée</span>';
+  const e = Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,8), mx = e[0]?e[0][1]:1;
+  $(el).innerHTML = e.map(([k,n])=>`<div><span title="${esc(k)}">${esc(k)}</span><u style="width:${Math.max(4,n/mx*100)}%"></u><b>${n}</b></div>`).join("") || '<span class="sub">Aucune donnée</span>';
 }
-const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sdur = v => dur[v.sid] || 0;
 function render(){
-  const today = day(Date.now()), wk = Date.now()-7*864e5;
-  const t = data.filter(v=>day(v.created_at)===today).length, w = data.filter(v=>+new Date(v.created_at)>=wk).length;
   const uniq = new Set(data.map(v=>v.visitor)).size, ph = data.filter(v=>v.device==="Téléphone").length;
-  $("#cards").innerHTML = [["Total des visites",data.length],["Aujourd'hui",t],["7 derniers jours",w],["Visiteurs uniques",uniq],["Sur téléphone",data.length?Math.round(ph/data.length*100)+" %":"–"]].map(([l,n])=>`<div class="c"><b>${n}</b><span>${l}</span></div>`).join("");
-  const days=[]; for(let i=13;i>=0;i--) days.push(day(Date.now()-i*864e5));
-  const cnt = days.map(d=>data.filter(v=>day(v.created_at)===d).length), mx = Math.max(1,...cnt);
-  $("#chart").innerHTML = cnt.map((n,i)=>`<i style="height:${n/mx*100}%" data-t="${days[i]} : ${n}"></i>`).join("");
-  $("#l1").textContent = days[0]; $("#l2").textContent = days[13];
-  bars("#b-device","device"); bars("#b-model",v=>v.model||"inconnu");bars("#b-browser","browser"); bars("#b-os","os"); bars("#b-country",country); bars("#b-ref","referrer");
-  $("#rows").innerHTML = data.slice(0,200).map(v=>`<tr><td>${new Date(v.created_at).toLocaleString("fr-FR")}</td><td>${esc(v.site)}</td><td>${esc(v.device||"")}</td><td>${esc(v.model||"")}</td><td>${esc(v.os||"")}</td><td>${esc(v.browser||"")}</td><td>${esc(v.screen||"")}</td><td>${esc(v.lang||"")}</td><td>${esc(country(v))}</td><td>${esc(v.referrer||"")}</td></tr>`).join("");
-  $("#who").textContent = "Site : "+C.site+" · "+data.length+" ligne(s) chargée(s)";
+  const tot = data.reduce((a,v)=>a+sdur(v),0), withD = data.filter(v=>sdur(v)>0).length;
+  $("#cards").innerHTML = [["Visites",data.length],["Visiteurs uniques",uniq],["Temps total",fdur(tot)],["Durée moyenne / visite",withD?fdur(tot/withD):"–"],["Sur téléphone",data.length?Math.round(ph/data.length*100)+" %":"–"]].map(([l,n])=>`<div class="c"><b>${n}</b><span>${l}</span></div>`).join("");
+
+  // chart: hours for a single day, days otherwise
+  let labels=[], cnt=[];
+  if(d1!=="all" && d1===d2){
+    labels = [...Array(24).keys()].map(h=>h+"h"); cnt = labels.map(()=>0);
+    data.forEach(v=>cnt[thour(v.created_at)]++);
+    $("#ct").textContent = "Visites par heure — "+d1;
+  } else {
+    let a = d1, b = d2;
+    if(d1==="all"){ a = data.length ? tday(data[data.length-1].created_at) : tday(Date.now()); b = tday(Date.now()); }
+    const n = Math.min(120, Math.round((new Date(b)-new Date(a))/864e5)+1);
+    for(let i=0;i<n;i++) labels.push(addDays(a,i));
+    const map = {}; data.forEach(v=>{const k=tday(v.created_at); map[k]=(map[k]||0)+1});
+    cnt = labels.map(k=>map[k]||0);
+    $("#ct").textContent = "Visites par jour";
+  }
+  const mx = Math.max(1,...cnt);
+  $("#chart").innerHTML = cnt.map((n,i)=>`<i style="height:${n/mx*100}%" data-t="${labels[i]} : ${n}"></i>`).join("");
+  $("#l1").textContent = labels[0]||""; $("#l2").textContent = labels[labels.length-1]||"";
+
+  bars("#b-device","device"); bars("#b-model",v=>nice(v.model)||"inconnu"); bars("#b-browser","browser"); bars("#b-os","os"); bars("#b-country",country); bars("#b-ref","referrer");
+
+  // per visitor
+  const vm = {};
+  data.forEach(v=>{ const k=v.visitor||"?"; const o = vm[k] || (vm[k]={id:k,n:0,t:0,last:v.created_at,model:"",device:"",v}); o.n++; o.t+=sdur(v); if(!o.model && v.model) o.model=v.model; if(!o.device) o.device=v.device; if(v.created_at>o.last) o.last=v.created_at; });
+  $("#vrows").innerHTML = Object.values(vm).sort((a,b)=>b.n-a.n || b.t-a.t).map(o=>`<tr><td><code>${esc(short(o.id))}</code></td><td>${esc(nice(o.model)||"–")}</td><td>${esc(o.device||"")}</td><td>${esc(country(o.v))}</td><td><b>${o.n}</b></td><td>${fdur(o.t)}</td><td>${fdur(o.t/o.n)}</td><td>${fdate(o.last)}</td></tr>`).join("") || `<tr><td colspan="8" class="sub">Aucune visite sur cette période</td></tr>`;
+
+  $("#rows").innerHTML = data.slice(0,500).map(v=>`<tr><td>${fdate(v.created_at)}</td><td>${esc(v.site)}</td><td><code>${esc(short(v.visitor))}</code></td><td>${esc(nice(v.model)||"")}</td><td>${esc(v.os||"")}</td><td>${esc(v.browser||"")}</td><td>${fdur(sdur(v))}</td><td>${esc(v.screen||"")}</td><td>${esc(v.lang||"")}</td><td>${esc(country(v))}</td><td>${esc(v.referrer||"")}</td></tr>`).join("") || `<tr><td colspan="11" class="sub">Aucune visite sur cette période</td></tr>`;
+  $("#who").textContent = "Site : "+C.site+" · "+(d1==="all"?"toute la période":d1===d2?d1:d1+" → "+d2)+" · "+data.length+" visite(s)";
+  document.querySelectorAll("#quick button").forEach(b=>b.classList.toggle("on",b.dataset.q===curQ));
+}
+let curQ = "today";
+function quick(q){
+  const t = tday(Date.now()); curQ = q;
+  if(q==="today") d1=d2=t; else if(q==="yest") d1=d2=addDays(t,-1);
+  else if(q==="7"){ d1=addDays(t,-6); d2=t; } else if(q==="30"){ d1=addDays(t,-29); d2=t; } else { d1="all"; d2=t; }
+  load();
 }
 async function start(){ $("#login").classList.add("hide"); $("#app").classList.remove("hide"); await load(); }
 $("#login").onsubmit = async e => { e.preventDefault(); $("#err").textContent=""; try{ await login($("#em").value.trim(),$("#pw").value); $("#pw").value=""; start(); }catch(x){ $("#err").textContent = x.message; } };
 $("#refresh").onclick = load; $("#scope").onchange = load; $("#out").onclick = logout;
+document.querySelectorAll("#quick button").forEach(b=>b.onclick=()=>quick(b.dataset.q));
+$("#apply").onclick = () => { let a=$("#d1").value, b=$("#d2").value; if(!a) return; if(!b) b=a; if(b<a) [a,b]=[b,a]; d1=a; d2=b; curQ=""; load(); };
 $("#csv").onclick = () => {
-  const h=["created_at","site","device","model","os","browser","screen","lang","tz","referrer","visitor"];
-  const csv=[h.join(",")].concat(data.map(v=>h.map(k=>'"'+String(v[k]||"").replace(/"/g,'""')+'"').join(","))).join("\n");
-  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="visites-"+C.site+".csv"; a.click();
+  const h=["created_at","site","visitor","device","model","os","browser","screen","lang","tz","referrer","seconds"];
+  const csv=[h.join(",")].concat(data.map(v=>h.map(k=>'"'+String(k==="seconds"?sdur(v):k==="model"?nice(v.model):(v[k]||"")).replace(/"/g,'""')+'"').join(","))).join("\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"})); a.download="visites-"+C.site+"-"+d1+"_"+d2+".csv"; a.click();
 };
 if(token) start();
 </script>
