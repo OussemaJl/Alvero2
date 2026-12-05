@@ -31,6 +31,7 @@
   function fail(e, retried) {
     build();
     if (e && e.code === 1) msg("La position est bloqu&eacute;e. Touchez le cadenas &agrave; c&ocirc;t&eacute; de l&rsquo;adresse, autorisez la <b>position</b>, puis appuyez sur le bouton.");
+    else if (/FBAN|FBAV|FB_IAB|Instagram/.test(ua)) msg("Ce navigateur int&eacute;gr&eacute; (Facebook / Instagram) bloque la position. Touchez les <b>&#8942;</b> ou <b>&middot;&middot;&middot;</b> puis <b>&laquo; Ouvrir dans le navigateur &raquo;</b> (Chrome), et autorisez la position.");
     else msg("Position introuvable. V&eacute;rifiez que la localisation est activ&eacute;e sur votre appareil, puis r&eacute;essayez.");
   }
   function ask(precise) {
