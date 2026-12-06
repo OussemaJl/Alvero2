@@ -74,7 +74,7 @@ button.okb{padding:4px 10px;font-size:12.5px;border-radius:8px;background:var(--
 
   <div id="app" class="hide">
     <div class="bar">
-      <div><h1>Journal des visites</h1><div class="sub" id="who"></div></div>
+      <div><h1>Journal des visites</h1><div class="sub" id="who"></div><div class="sub" id="upd"></div></div>
       <div class="row">
         <select id="scope"><option value="Alvero1">Site 1 (Alvero1)</option><option value="Alvero2">Site 2 (Alvero2)</option><option value="all">Les 2 sites</option></select>
         <button id="refresh">Actualiser</button>
@@ -183,7 +183,9 @@ async function loadOrders(){
   }catch(e){ return; }
   renderOrders();
 }
+const stamp = () => { $("#upd").textContent = "🔄 Actualisé le " + fdate(Date.now()); };
 function renderOrders(){
+  stamp();
   const pend = orders.filter(o=>o.status==="pending").length;
   $("#badge").textContent = pend; $("#badge").classList.toggle("hot",pend>0);
   document.title = (pend?"("+pend+") ":"")+"Al Vero · Journal des visites";
@@ -193,13 +195,13 @@ function renderOrders(){
   lastPending = pend;
   const list = ordAll ? orders : orders.filter(o=>o.status==="pending");
   const stx = {pending:'<span class="st p">En attente</span>',accepted:'<span class="st a">Acceptée</span>',refused:'<span class="st r">Refusée</span>'};
-  $("#orows").innerHTML = list.map(o=>`<tr class="${o.status==="pending"?"pend":""}"><td>${fdate(o.created_at)}</td><td>${stx[o.status]||esc(o.status)}${o.status==="pending"?` <button class="acc" data-o="${o.id}" data-s="accepted">Accepter</button> <button class="rej" data-o="${o.id}" data-s="refused">Refuser</button>`:""}</td><td>${o.kind==="reservation"?"Réservation":"Commande"}</td><td><b>${esc(o.name)}</b></td><td><a href="tel:${esc(o.phone)}" style="color:var(--gold)">${esc(o.phone)}</a></td><td class="wrapn">${esc(o.details||"")}</td><td class="wrapn">${esc(o.address||"–")}</td><td>${o.lat!=null?placeCell({lat:o.lat,lon:o.lon,acc:o.acc}):"–"}</td><td>${esc(nice(o.model)||o.device||"–")}</td><td>${esc(o.site)}</td></tr>`).join("") || `<tr><td colspan="10" class="sub">Aucune demande</td></tr>`;
+  $("#orows").innerHTML = list.map(o=>`<tr class="${o.status==="pending"?"pend":""}"><td>${fdate(o.created_at)}</td><td>${stx[o.status]||esc(o.status)}${o.decided_at&&o.status!=="pending"?`<div class="sub">traitée le ${fdate(o.decided_at)}</div>`:""}${o.status==="pending"?` <button class="acc" data-o="${o.id}" data-s="accepted">Accepter</button> <button class="rej" data-o="${o.id}" data-s="refused">Refuser</button>`:""}</td><td>${o.kind==="reservation"?"Réservation":"Commande"}</td><td><b>${esc(o.name)}</b></td><td><a href="tel:${esc(o.phone)}" style="color:var(--gold)">${esc(o.phone)}</a></td><td class="wrapn">${esc(o.details||"")}</td><td class="wrapn">${esc(o.address||"–")}</td><td>${o.lat!=null?placeCell({lat:o.lat,lon:o.lon,acc:o.acc}):"–"}</td><td>${esc(nice(o.model)||o.device||"–")}</td><td>${esc(o.site)}</td></tr>`).join("") || `<tr><td colspan="10" class="sub">Aucune demande</td></tr>`;
   resolvePlaces();
 }
 async function decide(id,status){
   const r = await fetch(C.url+"/rest/v1/orders?id=eq."+id,{method:"PATCH",headers:{apikey:C.key,Authorization:"Bearer "+token,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({status,decided_at:new Date().toISOString()})});
   if(!r.ok){ alert("Erreur ("+r.status+")"); return; }
-  const o = orders.find(x=>x.id==id); if(o) o.status = status; renderOrders();
+  const o = orders.find(x=>x.id==id); if(o){ o.status = status; o.decided_at = new Date().toISOString(); } renderOrders();
 }
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-o]"); if(b) decide(b.dataset.o,b.dataset.s); });
 setInterval(loadOrders, 20000);
@@ -329,6 +331,7 @@ function render(){
   $("#rows").innerHTML = data.slice(0,500).map(v=>`<tr><td>${fdate(v.created_at)}</td><td>${esc(v.site)}</td><td>${names[v.visitor]?`<b>${esc(names[v.visitor])}</b>`:`<code>${esc(short(v.visitor))}</code>`}</td><td>${esc(nice(v.model)||"")}</td><td>${esc(v.os||"")}</td><td>${esc(v.browser||"")}</td><td>${fdur(sdur(v))}</td><td>${esc(v.screen||"")}</td><td>${esc(v.lang||"")}</td><td>${posLink(v)}</td><td>${esc(v.referrer||"")}</td></tr>`).join("") || `<tr><td colspan="11" class="sub">Aucune visite sur cette période</td></tr>`;
   $("#who").textContent = ($("#scope").value==="all"?"Les 2 sites":$("#scope").value)+" · "+(d1==="all"?"toute la période":d1===d2?d1:d1+" → "+d2)+" · "+data.length+" visite(s)";
   document.querySelectorAll("#quick button").forEach(b=>b.classList.toggle("on",b.dataset.q===curQ));
+  stamp();
   drawMap();
   resolvePlaces();
 }
