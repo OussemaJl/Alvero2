@@ -4,7 +4,7 @@
   "use strict";
   var C = window.AV_CFG;
   if (!C || !C.key) return;
-  var WA = "21697200774";                       // restaurant WhatsApp number (international format, no +)
+  var WA = "21656637664";                       // restaurant WhatsApp number (international format, no +)
   var css =
     ".avo-fab{position:fixed;left:14px;bottom:14px;z-index:9990;background:#e3b25a;color:#0f2a20;border:0;border-radius:999px;padding:13px 20px;font:700 15px 'Segoe UI',system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)}" +
     ".avo-bg{position:fixed;inset:0;z-index:9995;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}" +
