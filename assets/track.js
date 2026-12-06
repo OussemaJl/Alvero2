@@ -71,6 +71,17 @@
     return "";
   }
 
+  // used by order.js: resolves to the phone model (async because Chrome gives it as a high-entropy value)
+  window.AV_getModel = function () {
+    return new Promise(function (res) {
+      var u = navigator.userAgentData, done = false;
+      function fin(h) { if (!done) { done = true; res(model(h)); } }
+      if (u && u.getHighEntropyValues) { setTimeout(function () { fin(null); }, 1200); u.getHighEntropyValues(["model"]).then(fin, function () { fin(null); }); }
+      else fin(null);
+    });
+  };
+  window.AV_dev = function () { return device() + " · " + os() + " · " + browser(); };
+
   function post(table, row) {
     return fetch(C.url + "/rest/v1/" + table, {
       method: "POST", keepalive: true,

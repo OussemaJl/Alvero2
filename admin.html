@@ -43,6 +43,14 @@ th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.08em;text-t
 tr:last-child td{border-bottom:0}
 #map{height:440px;border-radius:16px;border:1px solid var(--line);margin-bottom:22px;position:relative;z-index:0;background:#0b1f17}
 .leaflet-popup-content{color:#222;font:13px/1.45 "Segoe UI",sans-serif}
+.bdg{display:inline-block;min-width:26px;text-align:center;background:#2a5a45;color:var(--ink);border-radius:999px;padding:1px 9px;font-size:13px;letter-spacing:0;margin-left:6px}
+.bdg.hot{background:#e0453a;color:#fff}
+.st{display:inline-block;border-radius:8px;padding:2px 9px;font-size:12.5px;font-weight:700}
+.st.p{background:#e0453a;color:#fff}.st.a{background:#2f8f5b;color:#fff}.st.r{background:#555;color:#ddd}
+button.acc{background:#2f8f5b;border-color:#2f8f5b;color:#fff;font-weight:700;padding:4px 10px;border-radius:8px}
+button.rej{background:#7a2a25;border-color:#7a2a25;color:#fff;font-weight:700;padding:4px 10px;border-radius:8px}
+tr.pend td{background:rgba(224,69,58,.14)}
+.wrapn{white-space:normal!important;max-width:280px}
 code{color:var(--muted);font-size:12px}
 input.nm{width:130px;padding:5px 8px;border-radius:8px;font-size:13px}
 button.okb{padding:4px 10px;font-size:12.5px;border-radius:8px;background:var(--gold);color:#0f2a20;border-color:var(--gold);font-weight:700}
@@ -74,6 +82,10 @@ button.okb{padding:4px 10px;font-size:12.5px;border-radius:8px;background:var(--
         <button id="out">Déconnexion</button>
       </div>
     </div>
+
+    <div id="alert" class="hide" style="background:var(--gold);color:#0f2a20;font-weight:700;border-radius:12px;padding:12px 16px;margin-bottom:12px"></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Réservations &amp; commandes <span id="badge" class="bdg">0</span></h2><button id="ord-all">Voir tout / seulement en attente</button></div>
+    <div class="tw" style="margin-bottom:26px"><table><thead><tr><th>Date</th><th>Statut</th><th>Type</th><th>Nom</th><th>Téléphone</th><th>Détails</th><th>Adresse</th><th>Lieu</th><th>Téléphone (modèle)</th><th>Site</th></tr></thead><tbody id="orows"></tbody></table></div>
 
     <div class="filters">
       <div class="row" id="quick">
@@ -156,6 +168,42 @@ const posLink = v => {
   const k = pkey(g);
   return `<span class="pl" data-k="${k}" data-la="${g.lat}" data-lo="${g.lon}">${esc(pcache[k]||"…")}</span> <a class="vb" href="https://www.google.com/maps?q=${g.lat},${g.lon}" target="_blank" rel="noopener">📍 Voir position</a><span class="sub"> ±${g.acc||"?"} m</span>`;
 };
+// ---- reservations & orders ----
+let orders = [], ordAll = true, lastPending = -1;
+const placeCell = g => { const k=pkey(g); return `<span class="pl" data-k="${k}" data-la="${g.lat}" data-lo="${g.lon}">${esc(pcache[k]||"…")}</span> <a class="vb" href="https://www.google.com/maps?q=${g.lat},${g.lon}" target="_blank" rel="noopener">📍 Voir position</a><span class="sub"> ±${g.acc||"?"} m</span>`; };
+function beep(){ try{ const a=new (window.AudioContext||window.webkitAudioContext)(), o=a.createOscillator(), g=a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value=880; g.gain.value=.15; o.start(); o.stop(a.currentTime+.35);}catch(e){} }
+async function loadOrders(){
+  if(!token) return;
+  const site = $("#scope").value==="all" ? "" : "&site=eq."+encodeURIComponent($("#scope").value);
+  try{
+    const r = await fetch(C.url+"/rest/v1/orders?select=*&order=created_at.desc&limit=300"+site,{headers:{apikey:C.key,Authorization:"Bearer "+token}});
+    if(r.status===401){ logout(); return; }
+    if(!r.ok) return;
+    orders = await r.json();
+  }catch(e){ return; }
+  renderOrders();
+}
+function renderOrders(){
+  const pend = orders.filter(o=>o.status==="pending").length;
+  $("#badge").textContent = pend; $("#badge").classList.toggle("hot",pend>0);
+  document.title = (pend?"("+pend+") ":"")+"Al Vero · Journal des visites";
+  const al = $("#alert");
+  if(pend){ al.textContent = "🔔 "+pend+" nouvelle(s) demande(s) en attente"; al.classList.remove("hide"); } else al.classList.add("hide");
+  if(lastPending>=0 && pend>lastPending) beep();
+  lastPending = pend;
+  const list = ordAll ? orders : orders.filter(o=>o.status==="pending");
+  const stx = {pending:'<span class="st p">En attente</span>',accepted:'<span class="st a">Acceptée</span>',refused:'<span class="st r">Refusée</span>'};
+  $("#orows").innerHTML = list.map(o=>`<tr class="${o.status==="pending"?"pend":""}"><td>${fdate(o.created_at)}</td><td>${stx[o.status]||esc(o.status)}${o.status==="pending"?` <button class="acc" data-o="${o.id}" data-s="accepted">Accepter</button> <button class="rej" data-o="${o.id}" data-s="refused">Refuser</button>`:""}</td><td>${o.kind==="reservation"?"Réservation":"Commande"}</td><td><b>${esc(o.name)}</b></td><td><a href="tel:${esc(o.phone)}" style="color:var(--gold)">${esc(o.phone)}</a></td><td class="wrapn">${esc(o.details||"")}</td><td class="wrapn">${esc(o.address||"–")}</td><td>${o.lat!=null?placeCell({lat:o.lat,lon:o.lon,acc:o.acc}):"–"}</td><td>${esc(nice(o.model)||o.device||"–")}</td><td>${esc(o.site)}</td></tr>`).join("") || `<tr><td colspan="10" class="sub">Aucune demande</td></tr>`;
+  resolvePlaces();
+}
+async function decide(id,status){
+  const r = await fetch(C.url+"/rest/v1/orders?id=eq."+id,{method:"PATCH",headers:{apikey:C.key,Authorization:"Bearer "+token,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({status,decided_at:new Date().toISOString()})});
+  if(!r.ok){ alert("Erreur ("+r.status+")"); return; }
+  const o = orders.find(x=>x.id==id); if(o) o.status = status; renderOrders();
+}
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-o]"); if(b) decide(b.dataset.o,b.dataset.s); });
+setInterval(loadOrders, 20000);
+
 // visitor names (saved in Supabase, table visitor_names)
 let names = {};
 const nameCell = o => `<input class="nm" data-v="${esc(o.id)}" value="${esc(names[o.id]||"")}" placeholder="Nom…" maxlength="40"><button class="okb" data-v="${esc(o.id)}">OK</button> <code>${esc(short(o.id))}</code>`;
@@ -315,7 +363,9 @@ function quick(q){
   else if(q==="7"){ d1=addDays(t,-6); d2=t; } else if(q==="30"){ d1=addDays(t,-29); d2=t; } else { d1="all"; d2=t; }
   load();
 }
-async function start(){ $("#login").classList.add("hide"); $("#app").classList.remove("hide"); await load(); }
+async function start(){ $("#login").classList.add("hide"); $("#app").classList.remove("hide"); loadOrders(); await load(); }
+$("#ord-all").onclick = () => { ordAll = !ordAll; renderOrders(); };
+$("#scope").addEventListener("change", loadOrders);
 $("#login").onsubmit = async e => { e.preventDefault(); $("#err").textContent=""; try{ await login($("#em").value.trim(),$("#pw").value); $("#pw").value=""; start(); }catch(x){ $("#err").textContent = x.message; } };
 $("#nopos").onchange = load; $("#refresh").onclick = load; $("#scope").onchange = load; $("#out").onclick = logout;
 document.querySelectorAll("#quick button").forEach(b=>b.onclick=()=>quick(b.dataset.q));
